@@ -1,6 +1,5 @@
-/** @type {import('@capacitor/cli').CapacitorConfig} */
 const config = {
-  appId: 'com.almal.app',
+  appId: 'com.almalaki.daftar2026',
   appName: 'الملكي - دفتر الحسابات',
   webDir: 'www',
   server: {
