@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الملكي - دفتر الحسابات</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Tahoma} body{margin:0;background:#0f0f1a;color:#fff}
+:root{--gold:#d4af37;--gold2:#f5d76e}
+header{background:linear-gradient(135deg,#000,#3a2a00);padding:16px;text-align:center;border-bottom:3px solid var(--gold)}
+header h1{margin:0;color:var(--gold2);font-size:24px} header p{margin:4px 0 0;color:#ccc;font-size:13px}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:12px}
+.card{background:#1e1e30;border:1px solid #333;border-radius:14px;padding:14px;text-align:center}
+.card b{font-size:22px;display:block;margin-top:4px}
+.green b{color:#2ecc71}.red b{color:#e74c3c}.gold b{color:var(--gold2)}
+nav{display:flex;gap:6px;padding:0 12px;flex-wrap:wrap} nav button{flex:1;background:#2a2a40;color:#fff;border:1px solid #444;padding:11px;border-radius:10px;cursor:pointer}
+nav button.active{background:var(--gold);color:#000;font-weight:700}
+section{display:none;padding:12px} section.active{display:block}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #444;background:#1e1e30;color:#fff;font-size:15px}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;margin-top:8px}
+.btn-gold{background:linear-gradient(135deg,#d4af37,#f5d76e);color:#000}.btn-green{background:#27ae60;color:#fff}.btn-red{background:#c0392b;color:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;color:#000;border-radius:10px;overflow:hidden;font-size:13px}
+th{background:#000;color:#f5d76e;padding:9px} td{padding:8px;border-bottom:1px solid #ddd;text-align:center}
+.total td{background:#f5d76e;font-weight:800}
+.item{background:#1e1e30;border-radius:12px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
+.themes{display:flex;gap:8px;flex-wrap:wrap}.themes button{padding:10px 14px;border-radius:20px;border:none;cursor:pointer}
+#lock{position:fixed;inset:0;background:#0f0f1a;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.dots{display:grid;grid-template-columns:repeat(3,70px);gap:14px}.dot{width:70px;height:70px;border-radius:50%;background:#2a2a40;border:2px solid #d4af37;cursor:pointer}
+.dot.on{background:#d4af37}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.cards .gold{grid-column:span 2}}
+</style></head>
+<body>
+<div id="lock"><h2>🔒 الملكي - أدخل النمط</h2><p id="lockMsg">ارسم النمط لفتح التطبيق</p><div class="dots" id="dots"></div><button onclick="resetLock()" style="padding:10px 18px;border-radius:10px">إعادة / إلغاء القفل</button></div>
+<header><h1>👑 الملكي - دفتر الحسابات</h1><p>تسجيل الإيرادات والمصروفات | قبض وصرف | كشف حساب تفصيلي</p></header>
+<div class="cards">
+<div class="card green">إجمالي القبض (المدين)<b id="tIn">0</b></div>
+<div class="card red">إجمالي الصرف (الدائن)<b id="tOut">0</b></div>
+<div class="card gold">الرصيد الحالي<b id="tBal">0</b></div>
+</div>
+<nav>
+<button onclick="show('home',this)" class="active">🏠 الرئيسية</button>
+<button onclick="show('add',this)">➕ إضافة</button>
+<button onclick="show('report',this)">📊 كشف حساب</button>
+<button onclick="show('accounts',this)">🏦 الحسابات</button>
+<button onclick="show('settings',this)">⚙️ الإعدادات</button>
+</nav>
+
+<section id="home" class="active"><h3>آخر الحركات</h3><div id="lastList"></div>
+<button class="btn btn-gold" onclick="show('add',document.querySelectorAll('nav button')[1])">➕ إضافة حركة جديدة</button></section>
+
+<section id="add"><h3>➕ إضافة حركة جديدة</h3>
+<select id="type"><option value="in">💰 قبض - إيراد (مدين)</option><option value="out">💸 صرف - مصروف (دائن)</option></select>
+<input id="amount" type="number" placeholder="المبلغ *">
+<input id="desc" placeholder="البيان - مثال: راتب، إيجار، مبيعات">
+<input id="date" type="date">
+<select id="cur"><option>ريال يمني</option><option>ريال سعودي</option><option>دولار</option><option>درهم</option><option>يورو</option></select>
+<select id="acc"><option>نقدي</option><option>بنك</option><option>محفظة</option></select>
+<button class="btn btn-gold" onclick="saveTx()">💾 حفظ الحركة</button>
+<p id="msg" style="color:#2ecc71"></p></section>
+
+<section id="report"><h3>📊 كشف حساب تفصيلي</h3>
+<label>فلتر التاريخ</label><select id="fDate" onchange="toggleCustom()"><option value="all">الكل</option><option value="today">اليوم</option><option value="month">هذا الشهر</option><option value="year">هذه السنة</option><option value="custom">من تاريخ إلى تاريخ</option></select>
+<div id="custom" style="display:none"><input id="from" type="date"><input id="to" type="date"></div>
+<label>فلتر العملة</label><select id="fCur"><option value="all">كل العملات</option><option>ريال يمني</option><option>ريال سعودي</option><option>دولار</option><option>درهم</option><option>يورو</option></select>
+<label>فلتر النوع</label><select id="fType"><option value="all">الكل</option><option value="in">قبض فقط</option><option value="out">صرف فقط</option></select>
+<button class="btn btn-gold" onclick="renderReport()">👁️ عرض التقرير</button>
+<div id="reportBox" style="margin-top:12px;overflow-x:auto"></div>
+<button class="btn btn-green" onclick="window.print()">🖨️ طباعة / حفظ PDF</button></section>
+
+<section id="accounts"><h3>🏦 الحسابات</h3>
+<input id="newAcc" placeholder="اسم حساب جديد - مثال: بنك الكريمي"><button class="btn btn-gold" onclick="addAcc()">➕ إضافة حساب</button>
+<div id="accList"></div></section>
+
+<section id="settings"><h3>⚙️ الإعدادات</h3>
+<h4>🎨 الثيمات الملكية</h4><div class="themes">
+<button style="background:#000;color:#f5d76e" onclick="theme('#0f0f1a','#d4af37')">ذهبي ملكي</button>
+<button style="background:#4a148c;color:#fff" onclick="theme('#2a0a4a','#c084fc')">بنفسجي ملكي</button>
+<button style="background:#064e3b;color:#fff" onclick="theme('#022c22','#34d399')">زمردي</button>
+<button style="background:#1e3a8a;color:#fff" onclick="theme('#0c1a4a','#60a5fa')">ياقوتي</button>
+<button style="background:#831843;color:#fff" onclick="theme('#3a0a22','#f472b6')">وردي ذهبي</button></div>
+<h4>🔒 الخصوصية - قفل النمط</h4>
+<button class="btn btn-red" onclick="enableLock()">تفعيل قفل النمط</button>
+<button class="btn" style="background:#555;color:#fff" onclick="disableLock()">إلغاء القفل</button>
+<h4>💾 نسخ احتياطي</h4>
+<button class="btn btn-green" onclick="backup()">⬇️ تصدير نسخة احتياطية (JSON)</button>
+<input type="file" id="restoreFile" accept=".json"><button class="btn btn-gold" onclick="restore()">⬆️ استعادة النسخة</button>
+<button class="btn btn-red" onclick="if(confirm('مسح الكل؟')){localStorage.clear();location.reload()}">🗑️ مسح كل البيانات</button>
+<p style="color:#aaa;font-size:13px">مجلد التطبيق في الهاتف: AlMalaki / يتم إنشاؤه تلقائياً عند تصدير النسخة أو التقرير.</p></section>
+
+<script>
+let txs=JSON.parse(localStorage.getItem('almalaki_txs')||'[]');
+let accs=JSON.parse(localStorage.getItem('almalaki_accs')||'["نقدي","بنك","محفظة"]');
+if(txs.length==0){txs=[
+{t:'in',a:500000,d:'راتب شهري',date:new Date().toISOString().slice(0,10),cur:'ريال يمني',acc:'بنك'},
+{t:'out',a:120000,d:'إيجار المحل',date:new Date().toISOString().slice(0,10),cur:'ريال يمني',acc:'نقدي'},
+{t:'in',a:2000,d:'مبيعات اليوم',date:new Date().toISOString().slice(0,10),cur:'ريال سعودي',acc:'نقدي'},
+{t:'out',a:500,d:'مصاريف كهرباء',date:new Date().toISOString().slice(0,10),cur:'ريال سعودي',acc:'محفظة'}];save();}
+document.getElementById('date').value=new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem('almalaki_txs',JSON.stringify(txs));localStorage.setItem('almalaki_accs',JSON.stringify(accs));update();}
+function show(id,btn){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+function update(){let i=0,o=0;txs.forEach(t=>{if(t.t=='in')i+=+t.a;else o+=+t.a});document.getElementById('tIn').textContent=i.toLocaleString();document.getElementById('tOut').textContent=o.toLocaleString();document.getElementById('tBal').textContent=(i-o).toLocaleString();
+document.getElementById('lastList').innerHTML=txs.slice(-5).reverse().map(t=>`<div class="item"><span>${t.t=='in'?'💰':'💸'} ${t.d}<br><small>${t.date} | ${t.cur} | ${t.acc}</small></span><b style="color:${t.t=='in'?'#2ecc71':'#e74c3c'}">${t.t=='in'?'+':'-'}${(+t.a).toLocaleString()}</b></div>`).join('')||'لا توجد حركات بعد';
+document.getElementById('accList').innerHTML=accs.map(a=>`<div class="item"><span>🏦 ${a}</span><button onclick="delAcc('${a}')">حذف</button></div>`).join('');
+let s=document.getElementById('acc');s.innerHTML=accs.map(a=>`<option>${a}</option>`).join('');}
+function saveTx(){let a=document.getElementById('amount').value,d=document.getElementById('desc').value;if(!a||!d){alert('اكتب المبلغ والبيان');return}txs.push({t:document.getElementById('type').value,a:+a,d:d,date:document.getElementById('date').value,cur:document.getElementById('cur').value,acc:document.getElementById('acc').value});save();document.getElementById('msg').textContent='✅ تم الحفظ بنجاح';document.getElementById('amount').value='';document.getElementById('desc').value='';}
+function toggleCustom(){document.getElementById('custom').style.display=document.getElementById('fDate').value=='custom'?'block':'none';}
+function renderReport(){let f=document.getElementById('fDate').value,fc=document.getElementById('fCur').value,ft=document.getElementById('fType').value;
+let list=txs.filter(t=>{if(fc!='all'&&t.cur!=fc)return false;if(ft!='all'&&t.t!=ft)return false;
+let today=new Date().toISOString().slice(0,10);if(f=='today'&&t.date!=today)return false;if(f=='month'&&t.date.slice(0,7)!=today.slice(0,7))return false;if(f=='year'&&t.date.slice(0,4)!=today.slice(0,4))return false;
+if(f=='custom'){let fr=document.getElementById('from').value,to=document.getElementById('to').value;if(fr&&t.date<fr)return false;if(to&&t.date>to)return false;}return true;});
+let bal=0,ti=0,to=0,rows=list.map((t,idx)=>{let inn=t.t=='in'?+t.a:0,out=t.t=='out'?+t.a:0;ti+=inn;to+=out;bal+=inn-out;return `<tr><td>${idx+1}</td><td>${t.date}</td><td>${t.d}</td><td>${inn?inn.toLocaleString():''}</td><td>${out?out.toLocaleString():''}</td><td>${bal.toLocaleString()}</td></tr>`}).join('');
+document.getElementById('reportBox').innerHTML=`<table><tr><th>#</th><th>التاريخ</th><th>البيان</th><th>المدين (قبض)</th><th>الدائن (صرف)</th><th>الرصيد</th></tr>${rows||'<tr><td colspan=6>لا توجد بيانات في هذا الفلتر</td></tr>'}<tr class="total"><td colspan=3>الإجمالي</td><td>${ti.toLocaleString()}</td><td>${to.toLocaleString()}</td><td>${bal.toLocaleString()}</td></tr></table>`;}
+function addAcc(){let v=document.getElementById('newAcc').value.trim();if(!v)return;accs.push(v);save();document.getElementById('newAcc').value='';}
+function delAcc(a){accs=accs.filter(x=>x!=a);save();}
+function theme(bg,gold){document.body.style.background=bg;document.querySelector('header').style.background=`linear-gradient(135deg,#000,${bg})`;localStorage.setItem('almalaki_theme',bg);}
+function backup(){let blob=new Blob([JSON.stringify(txs)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='AlMalaki-backup.json';a.click();}
+function restore(){let f=document.getElementById('restoreFile').files[0];if(!f){alert('اختر ملف النسخة أولاً');return}let r=new FileReader();r.onload=e=>{txs=JSON.parse(e.target.result);save();alert('تمت الاستعادة بنجاح')};r.readAsText(f);}
+let pattern=[],savedPattern=localStorage.getItem('almalaki_lock');
+function buildDots(){document.getElementById('dots').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<div class="dot" onclick="tap(${n},this)"></div>`).join('');}
+function tap(n,el){el.classList.add('on');pattern.push(n);if(pattern.length==4){let p=pattern.join('-');if(!savedPattern){localStorage.setItem('almalaki_lock',p);alert('تم تعيين النمط بنجاح');savedPattern=p;hideLock();}else if(p==savedPattern){hideLock();}else{alert('نمط خاطئ');}pattern=[];setTimeout(buildDots,300);}}
+function hideLock(){document.getElementById('lock').style.display='none';}
+function enableLock(){savedPattern=null;localStorage.removeItem('almalaki_lock');document.getElementById('lockMsg').textContent='ارسم نمط جديد (4 نقاط)';document.getElementById('lock').style.display='flex';buildDots();}
+function disableLock(){localStorage.removeItem('almalaki_lock');savedPattern=null;alert('تم إلغاء القفل');}
+function resetLock(){if(confirm('إلغاء القفل؟')){disableLock();hideLock();}}
+if(savedPattern){document.getElementById('lock').style.display='flex';buildDots();}
+update();renderReport();
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
