@@ -23,6 +23,10 @@ jobs:
       - run: npm install
       - run: npx cap add android || true
       - run: npx cap sync android
+      - name: Bump version to avoid install conflict
+        run: |
+          sed -i "s/versionCode .*/versionCode 2/" android/app/build.gradle || true
+          sed -i "s/versionName .*/versionName \"1.0.1\"/" android/app/build.gradle || true
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
